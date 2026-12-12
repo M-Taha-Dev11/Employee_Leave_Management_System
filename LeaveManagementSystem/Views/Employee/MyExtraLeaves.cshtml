@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "My Extra Leave Requests";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-warning"><i class="bi bi-exclamation-triangle"></i> My Extra Leave Requests</h2>
+        <a href="/Employee/RequestExtraLeave" class="btn btn-warning">
+            <i class="bi bi-plus-circle"></i> New Request
+        </a>
+    </div>
+
+    <div id="loadingSpinner" class="text-center py-5">
+        <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm" id="requestsTableContainer" style="display: none;">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Leave Type</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Applied Date</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="extraLeavesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/extraLeave.js"></script>
+}

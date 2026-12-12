@@ -1,0 +1,166 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- ✅ 1. Loading Spinner (Shuru mein ye dikhega) -->
+<div id="loadingSpinner" class="row justify-content-center mt-5">
+    <div class="col-md-5 text-center">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Checking authentication...</p>
+    </div>
+</div>
+
+<!-- ✅ 2. Login Form (Shuru mein chhupa hua hai, sirf tab dikhega jab token invalid/missing ho) -->
+<div id="loginContent" class="row justify-content-center mt-5" style="display: none;">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-calendar-check text-primary" style="font-size: 3rem;"></i>
+                    <h2 class="mt-3">Leave Management System</h2>
+                    <p class="text-muted">Please sign in to continue</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email Address
+                        </label>
+                        <input type="email" class="form-control" id="email" required
+                               placeholder="Enter your email">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock"></i> Password
+                        </label>
+                        <input type="password" class="form-control" id="password" required
+                               placeholder="Enter your password">
+                    </div>
+
+                    <div id="errorMessage" class="alert alert-danger d-none"></div>
+
+                    <button type="submit" class="btn btn-primary w-100" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </button>
+                    
+                    <div class="mt-4 text-center">
+                       <small class="text-muted">
+                            Don't have an account? 
+                             <a href="/Account/Register" class="text-primary fw-semibold text-decoration-none">
+                                Register here
+                             </a>
+                                <br>
+                            <a href="/Account/ForgotPassword" class="text-muted" style="font-size: 0.85rem;">
+                                  Forgot Password?
+                                </a>
+                        </small>
+                    </div>
+                
+                </form> 
+
+                <div class="mt-4 text-center">
+                    <small class="text-muted">
+                        <strong>Test Credentials:</strong><br>
+                        Employee: ali@test.com / password123<br>
+                        Manager: ahmed@test.com / password123<br>
+                        Admin: admin@test.com / password123
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const token = localStorage.getItem('token');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const loginContent = document.getElementById('loginContent');
+
+            if (token) {
+                // Token hai, backend se validate karo
+                fetch('/Account/ValidateToken', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.valid) {
+                            // ✅ Token valid hai! Direct Dashboard par redirect karo.
+                            // Login form kabhi dikhega hi nahi.
+                            window.location.href = '/Admin/Dashboard';
+                        } else {
+                            // ❌ Token invalid/expired hai. Spinner chhupao aur Login form dikhao.
+                            localStorage.clear();
+                            loadingSpinner.style.display = 'none';
+                            loginContent.style.display = 'flex';
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Validation error:", error);
+                        localStorage.clear();
+                        loadingSpinner.style.display = 'none';
+                        loginContent.style.display = 'flex';
+                    });
+            } else {
+                // ❌ Token bilkul nahi hai. Spinner chhupao aur Login form dikhao.
+                loadingSpinner.style.display = 'none';
+                loginContent.style.display = 'flex';
+            }
+        });
+
+        // ✅ Login Form Submit Logic (Tumhara purana code, bilkul theek hai)
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const loginBtn = document.getElementById('loginBtn');
+
+            errorMessage.classList.add('d-none');
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Signing in...';
+
+            try {
+                const result = await auth.login(email, password);
+
+                if (result.success) {
+                    const user = result.user;
+
+                    if (user.token) {
+                        localStorage.setItem('token', user.token);
+                    }
+                    localStorage.setItem('fullName', user.fullName || user.name || 'User');
+                    localStorage.setItem('role', user.role || 'Unknown');
+                    if (user.id || user.userId) {
+                        localStorage.setItem('userId', user.id || user.userId);
+                    }
+
+                    if (user.role === 'Employee') {
+                        window.location.href = '/Employee/Dashboard';
+                    } else if (user.role === 'Manager' || user.role === 'Admin') {
+                        window.location.href = '/Admin/Dashboard';
+                    } else {
+                        window.location.href = '/';
+                    }
+                } else {
+                    errorMessage.textContent = result.message || 'Invalid email or password';
+                    errorMessage.classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error("Login error:", error);
+                errorMessage.textContent = 'An error occurred. Please try again.';
+                errorMessage.classList.remove('d-none');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In';
+            }
+        });
+    </script>
+}

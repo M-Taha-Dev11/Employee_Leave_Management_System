@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Manage Salary";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="text-primary mb-4"><i class="bi bi-cash-stack"></i> Manage Employee Salary</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Set/Update Salary</h5>
+                </div>
+                <div class="card-body">
+                    <form id="salaryForm">
+                        <div class="mb-3">
+                            <label class="form-label">Employee</label>
+                            <select class="form-select" id="employeeId" required>
+                                <option value="">Select Employee</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Base Monthly Salary</label>
+                            <input type="number" class="form-control" id="baseSalary" step="0.01" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Per Day Deduction Rate</label>
+                            <input type="number" class="form-control" id="perDayDeduction" step="0.01" required>
+                            <small class="text-muted">Amount deducted per extra leave day</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Effective From</label>
+                            <input type="date" class="form-control" id="effectiveFrom" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Salary
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Quick Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> How it works:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Base Salary:</strong> Employee ki monthly salary</li>
+                            <li><strong>Per Day Deduction:</strong> Extra leave par kitna katega</li>
+                            <li><strong>Effective From:</strong> Kab se lagu hoga</li>
+                            <li>Purani salary automatically close ho jayegi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/adminSalary.js"></script>
+}

@@ -1,0 +1,356 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Leave Management System</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <style>
+            @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+            body {
+                font-family: 'Inter', sans-serif;
+                background-color: #f8fafc;
+            }
+
+            .sidebar-transition {
+                transition: width 0.3s ease-in-out;
+            }
+
+            .sidebar-collapsed .nav-text {
+                display: none;
+            }
+
+            .sidebar-collapsed .nav-item {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+                .sidebar-collapsed .nav-item i {
+                    margin-right: 0 !important;
+                }
+
+            .sidebar-collapsed .profile-text {
+                display: none;
+            }
+
+            .sidebar-collapsed .logo-container {
+                display: none;
+            }
+
+            .sidebar-collapsed .sidebar-header {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar-transition w-64 bg-slate-900 text-white flex flex-col h-full shadow-2xl z-20">
+        <div class="sidebar-header h-20 flex items-center justify-between px-4 border-b border-slate-700">
+            <div class="logo-container flex items-center overflow-hidden whitespace-nowrap">
+                <i class="fas fa-clipboard-check text-indigo-400 text-2xl flex-shrink-0"></i>
+                <span class="logo-text text-base font-bold tracking-wide ml-3">Leave Management System</span>
+            </div>
+            <button onclick="toggleSidebar()" class="text-slate-400 hover:text-white focus:outline-none p-2 rounded-lg hover:bg-slate-800 transition flex-shrink-0">
+                <i class="fas fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+            <a href="/Admin/Dashboard" class="nav-item flex items-center px-4 py-3 bg-indigo-600 rounded-lg text-white font-medium shadow-md transition-all">
+                <i class="fas fa-tachometer-alt w-6 text-center flex-shrink-0"></i>
+                <span class="ml-3 nav-text whitespace-nowrap">Dashboard</span>
+            </a>
+            <a href="/Admin/ManageLeaves" class="nav-item flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-all">
+                <i class="fas fa-calendar-check w-6 text-center flex-shrink-0"></i>
+                <span class="ml-3 nav-text whitespace-nowrap">Manage Leaves</span>
+            </a>
+            <a href="/Admin/ManageExtraLeaves" class="nav-item flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-all">
+                <i class="fas fa-clock w-6 text-center flex-shrink-0"></i>
+                <span class="ml-3 nav-text whitespace-nowrap">Extra Leave Requests</span>
+            </a>
+            <a href="/Admin/ManageSalary" class="nav-item flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-all">
+                <i class="fas fa-money-bill-wave w-6 text-center flex-shrink-0"></i>
+                <span class="ml-3 nav-text whitespace-nowrap">Manage Salary</span>
+            </a>
+            <a href="/Admin/ManageUsers" class="nav-item flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-all">
+                <i class="fas fa-users w-6 text-center flex-shrink-0"></i>
+                <span class="ml-3 nav-text whitespace-nowrap">Manage Employees</span>
+            </a>
+        </nav>
+
+        <!-- ✅ UPDATED PROFILE SECTION WITH LOGOUT DROPDOWN -->
+        <div class="p-4 border-t border-slate-700 relative">
+            <!-- Logout Dropdown (Initially Hidden) -->
+            <div id="logoutDropdown" class="hidden absolute bottom-full left-4 right-4 mb-2 bg-slate-800 rounded-lg shadow-xl border border-slate-600 p-2 z-50 transform transition-all">
+                <button id="logoutBtn" class="w-full flex items-center px-3 py-2 text-sm text-red-400 hover:bg-slate-700 hover:text-red-300 rounded-md transition-colors">
+                    <i class="fas fa-sign-out-alt mr-3"></i> Logout
+                </button>
+            </div>
+
+            <!-- Profile Trigger (Clickable) -->
+            <div id="profileTrigger" class="flex items-center overflow-hidden whitespace-nowrap cursor-pointer hover:bg-slate-800 p-2 rounded-lg transition-colors">
+                <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-white flex-shrink-0" id="userAvatar">
+                    <span id="userInitial">U</span>
+                </div>
+                <div class="ml-3 profile-text">
+                    <p class="text-sm font-medium" id="sidebarUserName">Loading...</p>
+                    <p class="text-xs text-slate-400" id="sidebarUserRole">Role</p>
+                </div>
+                <i class="fas fa-chevron-up ml-auto text-slate-400 text-xs profile-text transition-transform" id="profileArrow"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto relative">
+        <div class="p-8 space-y-6">
+
+            <!-- WELCOME BANNER -->
+            <div class="bg-gradient-to-r from-indigo-500 to-blue-500 rounded-xl p-6 text-white shadow-lg flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-semibold" id="welcomeMessage">Welcome back! 👋</h2>
+                    <p class="text-indigo-100 mt-1 text-sm">Here is what's happening with your team today.</p>
+                </div>
+                <div class="text-right hidden md:block">
+                    <p class="text-sm text-indigo-100">Current Month</p>
+                    <p class="font-bold text-lg" id="currentMonthDisplay">-</p>
+                </div>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Total Employees</p>
+                        <h3 class="text-xl font-bold text-slate-800 mt-1" id="totalEmployeesCount">-</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between border-l-4 border-l-yellow-400">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Pending Approvals</p>
+                        <h3 class="text-xl font-bold text-slate-800 mt-1" id="pendingApprovalsCount">-</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-500"><i class="fas fa-clock"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between border-l-4 border-l-purple-400">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Extra Leaves Pending</p>
+                        <h3 class="text-xl font-bold text-slate-800 mt-1" id="extraLeavesPendingCount">-</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center text-purple-500"><i class="fas fa-hourglass-half"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between border-l-4 border-l-emerald-400">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Approved (Month)</p>
+                        <h3 class="text-xl font-bold text-slate-800 mt-1" id="approvedThisMonthCount">-</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center justify-between border-l-4 border-l-red-400">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Rejected (Month)</p>
+                        <h3 class="text-xl font-bold text-slate-800 mt-1" id="rejectedThisMonthCount">-</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500"><i class="fas fa-times-circle"></i></div>
+                </div>
+            </div>
+
+            <!-- CHARTS SECTION -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700">Leave Trends (2026)</h3>
+                        <select class="text-sm border border-slate-200 rounded-md px-2 py-1 text-slate-600 focus:outline-none">
+                            <option>This Year</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <div class="h-64"><canvas id="leaveTrendChart"></canvas></div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-700 mb-4">Leave Distribution</h3>
+                    <div class="h-64 flex justify-center items-center"><canvas id="leaveTypeChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- BOTTOM SECTION -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-700 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <a href="/Admin/ManageLeaves" class="block w-full text-left px-4 py-3 border border-indigo-200 text-indigo-600 rounded-lg hover:bg-indigo-50 font-medium transition flex items-center">
+                            <i class="fas fa-calendar-plus mr-3"></i> Manage Leave Requests
+                        </a>
+                        <a href="/Admin/ManageUsers" class="block w-full text-left px-4 py-3 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 font-medium transition flex items-center">
+                            <i class="fas fa-user-plus mr-3"></i> Manage Employees
+                        </a>
+                        <a href="/Admin/ManageExtraLeaves" class="block w-full text-left px-4 py-3 border border-amber-200 text-amber-600 rounded-lg hover:bg-amber-50 font-medium transition flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-3"></i> Extra Leave Requests
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-700 mb-4">System Information</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                            <span class="text-slate-500 text-sm">Your Role:</span>
+                            <span class="font-semibold text-slate-800 text-sm bg-slate-100 px-3 py-1 rounded-full" id="userRoleDisplay">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                            <span class="text-slate-500 text-sm">Current Month:</span>
+                            <span class="font-semibold text-slate-800 text-sm" id="currentMonthDisplayBottom">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-500 text-sm">Last Refresh:</span>
+                            <span class="font-semibold text-slate-800 text-sm" id="lastRefreshDisplay">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="~/js/adminDashboard.js"></script>
+    <script>
+            // Sidebar Toggle Function
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('sidebar-collapsed');
+                if (sidebar.classList.contains('sidebar-collapsed')) {
+                    sidebar.classList.remove('w-64');
+                    sidebar.classList.add('w-20');
+                } else {
+                    sidebar.classList.remove('w-20');
+                    sidebar.classList.add('w-64');
+                }
+                setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 350);
+            }
+
+            // ✅ LOGOUT DROPDOWN LOGIC
+            const profileTrigger = document.getElementById('profileTrigger');
+            const logoutDropdown = document.getElementById('logoutDropdown');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const profileArrow = document.getElementById('profileArrow');
+
+            // Toggle dropdown on profile click
+            profileTrigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                logoutDropdown.classList.toggle('hidden');
+                if (!logoutDropdown.classList.contains('hidden')) {
+                    profileArrow.style.transform = 'rotate(180deg)';
+                } else {
+                    profileArrow.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            // Logout button action
+            logoutBtn.addEventListener('click', function () {
+                localStorage.clear();
+                window.location.href = '/Account/Login';
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!profileTrigger.contains(e.target) && !logoutDropdown.contains(e.target)) {
+                    logoutDropdown.classList.add('hidden');
+                    profileArrow.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            // Load User Info & Validate Token
+            document.addEventListener('DOMContentLoaded', function () {
+                const token = localStorage.getItem('token');
+                if (!token) { window.location.href = '/Account/Login'; return; }
+
+                fetch('/Account/ValidateToken', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.valid) {
+                            localStorage.clear();
+                            window.location.href = '/Account/Login';
+                        } else {
+                            const fullName = localStorage.getItem('fullName') || data.fullName || 'User';
+                            const role = localStorage.getItem('role') || data.role || 'User';
+
+                            document.getElementById('sidebarUserName').textContent = fullName;
+                            document.getElementById('sidebarUserRole').textContent = role;
+                            document.getElementById('userInitial').textContent = fullName.charAt(0).toUpperCase();
+                            document.getElementById('welcomeMessage').textContent = `Welcome back, ${fullName}! 👋`;
+
+                            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                            const now = new Date();
+                            const currentMonth = `${months[now.getMonth()]} ${now.getFullYear()}`;
+                            document.getElementById('currentMonthDisplay').textContent = currentMonth;
+                            document.getElementById('currentMonthDisplayBottom').textContent = currentMonth;
+                            document.getElementById('lastRefreshDisplay').textContent = now.toLocaleTimeString();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Token validation error:', error);
+                        localStorage.clear();
+                        window.location.href = '/Account/Login';
+                    });
+            });
+
+            // Initialize Charts
+            const ctx1 = document.getElementById('leaveTrendChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Approved Leaves',
+                        data: [12, 19, 15, 25, 22, 30, 28, 35, 20, 25, 18, 10],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4, fill: true, pointBackgroundColor: '#4f46e5'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            const ctx2 = document.getElementById('leaveTypeChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Casual', 'Sick', 'Annual'],
+                    datasets: [{ data: [45, 25, 30], backgroundColor: ['#4f46e5', '#f59e0b', '#10b981'], borderWidth: 0, hoverOffset: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '70%',
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } }
+                }
+            });
+    </script>
+</body>
+</html>

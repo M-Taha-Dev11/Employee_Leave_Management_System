@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Request Extra Leave";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Request Extra Leave (Beyond Quota)</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>Note:</strong> Ye leave aapki monthly quota se bahar ki hai. Approve hone par salary se deduction hoga.
+                    </div>
+
+                    <form id="extraLeaveForm">
+                        <div class="mb-3">
+                            <label class="form-label">Leave Type</label>
+                            <select class="form-select" id="leaveTypeId" required>
+                                <option value="">Select Leave Type</option>
+                                <option value="1">Casual Leave</option>
+                                <option value="2">Sick Leave</option>
+                                <option value="3">Earned Leave</option>
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="startDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="endDate" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Total Days</label>
+                            <input type="text" class="form-control" id="totalDays" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Reason for Extra Leave</label>
+                            <textarea class="form-control" id="reason" rows="4" required
+                                      placeholder="Explain why you need extra leave beyond your quota..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-cash-coin"></i> <strong>Salary Deduction:</strong> Approve hone par aapki salary se per-day deduction hoga.
+                        </div>
+
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-send"></i> Submit Request
+                        </button>
+                        <a href="/Employee/Dashboard" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/extraLeave.js"></script>
+}

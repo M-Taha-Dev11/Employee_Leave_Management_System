@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "My Salary";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="text-primary mb-4"><i class="bi bi-cash-stack"></i> My Salary & Deductions</h2>
+
+    <!-- Current Salary Card -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body">
+                    <h5>Current Monthly Salary</h5>
+                    <h2 id="currentSalary">-</h2>
+                    <small>Per Day Deduction: <span id="perDayDeduction">-</span></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger shadow">
+                <div class="card-body">
+                    <h5>Total Deductions</h5>
+                    <h2 id="totalDeductions">-</h2>
+                    <small>This month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info shadow">
+                <div class="card-body">
+                    <h5>Net Salary</h5>
+                    <h2 id="netSalary">-</h2>
+                    <small>After deductions</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary History -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Salary History</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Base Salary</th>
+                            <th>Per Day Deduction</th>
+                            <th>Effective From</th>
+                            <th>Effective To</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salaryHistoryTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deduction History -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="bi bi-dash-circle"></i> Deduction History</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Days Deducted</th>
+                            <th>Amount</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deductionsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/salary.js"></script>
+}
